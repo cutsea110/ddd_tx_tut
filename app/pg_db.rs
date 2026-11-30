@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use log::trace;
 use std::str;
 use uuid::Uuid;
@@ -59,8 +59,8 @@ impl<'a> PersonDao<postgres::Transaction<'a>> for PgPersonDao {
             .map(|row| {
                 row.map(|row| {
                     let name = row.get::<usize, &str>(0);
-                    let birth_date = row.get::<usize, NaiveDate>(1);
-                    let death_date = row.get::<usize, Option<NaiveDate>>(2);
+                    let birth_date = row.get::<usize, Date>(1);
+                    let death_date = row.get::<usize, Option<Date>>(2);
                     let data = str::from_utf8(row.get::<usize, &[u8]>(3)).ok();
                     let revision = row.get::<usize, Revision>(4);
 
@@ -91,8 +91,8 @@ impl<'a> PersonDao<postgres::Transaction<'a>> for PgPersonDao {
                     .map(|row| {
                         let id = row.get::<usize, Uuid>(0);
                         let name = row.get::<usize, &str>(1);
-                        let birth_date = row.get::<usize, NaiveDate>(2);
-                        let death_date = row.get::<usize, Option<NaiveDate>>(3);
+                        let birth_date = row.get::<usize, Date>(2);
+                        let death_date = row.get::<usize, Option<Date>>(3);
                         let data = str::from_utf8(row.get::<usize, &[u8]>(4)).ok();
                         let revision = row.get::<usize, Revision>(5);
                         let person = PersonDto::new(name, birth_date, death_date, data, revision);

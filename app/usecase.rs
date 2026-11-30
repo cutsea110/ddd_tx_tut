@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use log::{trace, warn};
 use thiserror::Error;
 use tx_rs::Tx;
@@ -82,7 +82,7 @@ pub trait PersonUsecase<Ctx>: HavePersonDao<Ctx> {
     fn death<'a>(
         &'a mut self,
         id: PersonId,
-        date: NaiveDate,
+        date: Date,
     ) -> impl tx_rs::Tx<Ctx, Item = (), Err = UsecaseError>
     where
         Ctx: 'a,

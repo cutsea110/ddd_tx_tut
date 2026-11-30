@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use log::{error, trace, warn};
 use std::rc::Rc;
 
@@ -17,8 +17,8 @@ pub trait PersonCachedService<'a, Conn, Ctx>: PersonService<'a, Ctx> {
     fn register(
         &'a mut self,
         name: &str,
-        birth_date: NaiveDate,
-        death_date: Option<NaiveDate>,
+        birth_date: Date,
+        death_date: Option<Date>,
         data: &str,
     ) -> Result<(PersonId, PersonDto), ServiceError> {
         trace!(
@@ -156,7 +156,7 @@ pub trait PersonCachedService<'a, Conn, Ctx>: PersonService<'a, Ctx> {
         Ok(result)
     }
 
-    fn death(&'a mut self, id: PersonId, death_date: NaiveDate) -> Result<(), ServiceError> {
+    fn death(&'a mut self, id: PersonId, death_date: Date) -> Result<(), ServiceError> {
         trace!("cached death: {} {}", id, death_date);
         let cao = self.get_cao();
         let reporter = self.get_reporter();
@@ -274,7 +274,7 @@ pub trait PersonCachedService<'a, Conn, Ctx>: PersonService<'a, Ctx> {
 //
 #[cfg(test)]
 mod fake_tests {
-    use chrono::NaiveDate;
+    use jiff::civil::Date;
     use std::collections::HashMap;
     use std::rc::Rc;
     use std::{cell::RefCell, collections::VecDeque};
@@ -368,7 +368,7 @@ mod fake_tests {
         fn death<'a>(
             &'a mut self,
             _id: PersonId,
-            _date: NaiveDate,
+            _date: Date,
         ) -> impl tx_rs::Tx<(), Item = (), Err = UsecaseError>
         where
             (): 'a,
@@ -437,8 +437,8 @@ mod fake_tests {
         fn register(
             &'_ mut self,
             name: &str,
-            birth_date: NaiveDate,
-            death_date: Option<NaiveDate>,
+            birth_date: Date,
+            death_date: Option<Date>,
             data: &str,
         ) -> Result<(PersonId, PersonDto), crate::service::ServiceError> {
             let id = self.next_id.borrow_mut().pop_front().unwrap();
@@ -836,7 +836,7 @@ mod fake_tests {
 //
 #[cfg(test)]
 mod spy_tests {
-    use chrono::NaiveDate;
+    use jiff::civil::Date;
     use std::cell::RefCell;
     use std::rc::Rc;
     use uuid::Uuid;
@@ -929,7 +929,7 @@ mod spy_tests {
         fn death<'a>(
             &'a mut self,
             _id: PersonId,
-            _date: NaiveDate,
+            _date: Date,
         ) -> impl tx_rs::Tx<(), Item = (), Err = UsecaseError>
         where
             (): 'a,
@@ -979,7 +979,7 @@ mod spy_tests {
 
     /// テスト用のスパイサービスです。
     struct TargetPersonService {
-        register: RefCell<Vec<(String, NaiveDate, Option<NaiveDate>, Option<String>)>>,
+        register: RefCell<Vec<(String, Date, Option<Date>, Option<String>)>>,
         register_result: Result<(PersonId, PersonDto), crate::service::ServiceError>,
         find: RefCell<Vec<PersonId>>,
         find_result: Result<Option<PersonDto>, crate::service::ServiceError>,
@@ -987,7 +987,7 @@ mod spy_tests {
         batch_import_result: Result<Vec<PersonId>, crate::service::ServiceError>,
         list_all: RefCell<i32>,
         list_all_result: Result<Vec<(PersonId, PersonDto)>, crate::service::ServiceError>,
-        death: RefCell<Vec<(PersonId, NaiveDate)>>,
+        death: RefCell<Vec<(PersonId, Date)>>,
         death_result: Result<(), crate::service::ServiceError>,
         unregister: RefCell<Vec<PersonId>>,
         unregister_result: Result<(), crate::service::ServiceError>,
@@ -1016,8 +1016,8 @@ mod spy_tests {
         fn register(
             &'_ mut self,
             name: &str,
-            birth_date: NaiveDate,
-            death_date: Option<NaiveDate>,
+            birth_date: Date,
+            death_date: Option<Date>,
             data: &str,
         ) -> Result<(PersonId, PersonDto), crate::service::ServiceError> {
             self.register.borrow_mut().push((
@@ -1058,7 +1058,7 @@ mod spy_tests {
         fn death(
             &'_ mut self,
             id: PersonId,
-            date: NaiveDate,
+            date: Date,
         ) -> Result<(), crate::service::ServiceError> {
             self.death.borrow_mut().push((id, date));
             self.death_result.clone()
@@ -1186,7 +1186,7 @@ mod spy_tests {
         assert_eq!(*service.list_all.borrow(), 0);
         assert_eq!(
             *service.death.borrow(),
-            vec![] as Vec<(PersonId, NaiveDate)>
+            vec![] as Vec<(PersonId, Date)>
         );
         assert_eq!(*service.unregister.borrow(), vec![] as Vec<PersonId>);
 
@@ -1254,7 +1254,7 @@ mod spy_tests {
         assert_eq!(*service.list_all.borrow(), 0);
         assert_eq!(
             *service.death.borrow(),
-            vec![] as Vec<(PersonId, NaiveDate)>
+            vec![] as Vec<(PersonId, Date)>
         );
         assert_eq!(*service.unregister.borrow(), vec![] as Vec<PersonId>);
 
@@ -1387,7 +1387,7 @@ mod spy_tests {
         assert_eq!(*service.list_all.borrow(), 0);
         assert_eq!(
             *service.death.borrow(),
-            vec![] as Vec<(PersonId, NaiveDate)>
+            vec![] as Vec<(PersonId, Date)>
         );
         assert_eq!(*service.unregister.borrow(), vec![] as Vec<PersonId>);
 
@@ -1453,7 +1453,7 @@ mod spy_tests {
         assert_eq!(*service.list_all.borrow(), 0);
         assert_eq!(
             *service.death.borrow(),
-            vec![] as Vec<(PersonId, NaiveDate)>
+            vec![] as Vec<(PersonId, Date)>
         );
         assert_eq!(*service.unregister.borrow(), vec![] as Vec<PersonId>);
 
@@ -1519,7 +1519,7 @@ mod spy_tests {
         assert_eq!(*service.list_all.borrow(), 0);
         assert_eq!(
             *service.death.borrow(),
-            vec![] as Vec<(PersonId, NaiveDate)>
+            vec![] as Vec<(PersonId, Date)>
         );
         assert_eq!(*service.unregister.borrow(), vec![] as Vec<PersonId>);
 
@@ -1600,7 +1600,7 @@ mod spy_tests {
         assert_eq!(*service.list_all.borrow(), 0);
         assert_eq!(
             *service.death.borrow(),
-            vec![] as Vec<(PersonId, NaiveDate)>
+            vec![] as Vec<(PersonId, Date)>
         );
         assert_eq!(*service.unregister.borrow(), vec![] as Vec<PersonId>);
 
@@ -1681,7 +1681,7 @@ mod spy_tests {
         assert_eq!(*service.list_all.borrow(), 0);
         assert_eq!(
             *service.death.borrow(),
-            vec![] as Vec<(PersonId, NaiveDate)>
+            vec![] as Vec<(PersonId, Date)>
         );
         assert_eq!(*service.unregister.borrow(), vec![] as Vec<PersonId>);
 
@@ -1766,7 +1766,7 @@ mod spy_tests {
         assert_eq!(*service.list_all.borrow(), 1);
         assert_eq!(
             *service.death.borrow(),
-            vec![] as Vec<(PersonId, NaiveDate)>
+            vec![] as Vec<(PersonId, Date)>
         );
         assert_eq!(*service.unregister.borrow(), vec![] as Vec<PersonId>);
 
@@ -1846,7 +1846,7 @@ mod spy_tests {
         assert_eq!(*service.list_all.borrow(), 1);
         assert_eq!(
             *service.death.borrow(),
-            vec![] as Vec<(PersonId, NaiveDate)>
+            vec![] as Vec<(PersonId, Date)>
         );
         assert_eq!(*service.unregister.borrow(), vec![] as Vec<PersonId>);
 
@@ -1914,7 +1914,7 @@ mod spy_tests {
         assert_eq!(*service.list_all.borrow(), 0);
         assert_eq!(
             *service.death.borrow(),
-            vec![] as Vec<(PersonId, NaiveDate)>
+            vec![] as Vec<(PersonId, Date)>
         );
         assert_eq!(*service.unregister.borrow(), vec![id]);
 
@@ -1968,7 +1968,7 @@ mod spy_tests {
         assert_eq!(*service.list_all.borrow(), 0);
         assert_eq!(
             *service.death.borrow(),
-            vec![] as Vec<(PersonId, NaiveDate)>
+            vec![] as Vec<(PersonId, Date)>
         );
         assert_eq!(*service.unregister.borrow(), vec![id]);
 
@@ -2052,7 +2052,7 @@ mod spy_tests {
 //
 #[cfg(test)]
 mod error_stub_tests {
-    use chrono::NaiveDate;
+    use jiff::civil::Date;
     use std::cell::RefCell;
     use std::rc::Rc;
     use uuid::Uuid;
@@ -2145,7 +2145,7 @@ mod error_stub_tests {
         fn death<'a>(
             &'a mut self,
             _id: PersonId,
-            _date: NaiveDate,
+            _date: Date,
         ) -> impl tx_rs::Tx<(), Item = (), Err = UsecaseError>
         where
             (): 'a,
@@ -2217,8 +2217,8 @@ mod error_stub_tests {
         fn register(
             &'_ mut self,
             _name: &str,
-            _birth_date: NaiveDate,
-            _death_date: Option<NaiveDate>,
+            _birth_date: Date,
+            _death_date: Option<Date>,
             _data: &str,
         ) -> Result<(PersonId, PersonDto), crate::service::ServiceError> {
             self.register_result.clone()
@@ -2250,7 +2250,7 @@ mod error_stub_tests {
         fn death(
             &'_ mut self,
             _id: PersonId,
-            _date: NaiveDate,
+            _date: Date,
         ) -> Result<(), crate::service::ServiceError> {
             self.death_result.clone()
         }

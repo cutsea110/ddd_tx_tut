@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use core::fmt;
 use log::{trace, warn};
 use thiserror::Error;
@@ -6,8 +6,8 @@ use uuid::Uuid;
 
 use crate::dto::PersonDto;
 
-pub fn date(year: i32, month: u32, day: u32) -> NaiveDate {
-    NaiveDate::from_ymd_opt(year, month, day).expect("create date")
+pub fn date(year: i16, month: i8, day: i8) -> Date {
+    Date::new(year, month, day).expect("create date")
 }
 
 type FieldName = String;
@@ -25,15 +25,15 @@ pub type Revision = i32;
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Person {
     name: String,
-    birth_date: NaiveDate,
-    death_date: Option<NaiveDate>,
+    birth_date: Date,
+    death_date: Option<Date>,
     data: Option<String>,
 
     revision: Revision,
 }
 
 impl Person {
-    pub fn dead_at(&mut self, date: NaiveDate) -> Result<(), PersonDomainError> {
+    pub fn dead_at(&mut self, date: Date) -> Result<(), PersonDomainError> {
         if self.death_date.is_some() {
             warn!("person is already dead: {}", self);
             return Err(PersonDomainError::AlreadyDead);
@@ -64,8 +64,8 @@ impl Person {
 impl Person {
     pub fn new(
         name: &str,
-        birth_date: NaiveDate,
-        death_date: Option<NaiveDate>,
+        birth_date: Date,
+        death_date: Option<Date>,
         data: Option<&str>,
     ) -> Self {
         Self {
@@ -103,8 +103,8 @@ impl fmt::Display for Person {
 /// For DTO like structs
 pub trait PersonNotification {
     fn set_name(&mut self, name: &str);
-    fn set_birth_date(&mut self, birth_date: NaiveDate);
-    fn set_death_date(&mut self, death_date: Option<NaiveDate>);
+    fn set_birth_date(&mut self, birth_date: Date);
+    fn set_death_date(&mut self, death_date: Option<Date>);
     fn set_data(&mut self, data: Option<&str>);
     fn set_revision(&mut self, revision: Revision);
 }

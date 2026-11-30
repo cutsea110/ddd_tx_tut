@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use log::{error, trace};
 use std::fmt;
 use std::iter::Iterator;
@@ -52,8 +52,8 @@ pub trait PersonService<'a, Ctx> {
     fn register(
         &'a mut self,
         name: &str,
-        birth_date: NaiveDate,
-        death_date: Option<NaiveDate>,
+        birth_date: Date,
+        death_date: Option<Date>,
         data: &str,
     ) -> Result<(PersonId, PersonDto), ServiceError> {
         trace!(
@@ -169,7 +169,7 @@ pub trait PersonService<'a, Ctx> {
             })
     }
 
-    fn death(&'a mut self, id: PersonId, death_date: NaiveDate) -> Result<(), ServiceError> {
+    fn death(&'a mut self, id: PersonId, death_date: Date) -> Result<(), ServiceError> {
         trace!("death person: id={}, death_date={}", id, death_date);
         let reporter = self.get_reporter();
 
@@ -378,7 +378,7 @@ mod fake_tests {
         fn death<'a>(
             &'a mut self,
             id: PersonId,
-            date: NaiveDate,
+            date: Date,
         ) -> impl tx_rs::Tx<(), Item = (), Err = UsecaseError>
         where
             (): 'a,
@@ -758,7 +758,7 @@ mod spy_tests {
         find: RefCell<Vec<PersonId>>,
         entry_and_verify: RefCell<Vec<PersonDto>>,
         collect: RefCell<i32>,
-        death: RefCell<Vec<(PersonId, NaiveDate)>>,
+        death: RefCell<Vec<(PersonId, Date)>>,
         remove: RefCell<Vec<PersonId>>,
     }
     impl HavePersonDao<()> for SpyPersonUsecase {
@@ -817,7 +817,7 @@ mod spy_tests {
         fn death<'a>(
             &'a mut self,
             id: PersonId,
-            date: NaiveDate,
+            date: Date,
         ) -> impl tx_rs::Tx<(), Item = (), Err = UsecaseError>
         where
             (): 'a,
@@ -1310,7 +1310,7 @@ mod error_stub_tests {
         fn death<'a>(
             &'a mut self,
             _id: PersonId,
-            _date: NaiveDate,
+            _date: Date,
         ) -> impl tx_rs::Tx<(), Item = (), Err = UsecaseError>
         where
             (): 'a,

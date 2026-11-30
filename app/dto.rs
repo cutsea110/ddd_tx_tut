@@ -1,4 +1,4 @@
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use log::trace;
 use serde::{Deserialize, Serialize};
 
@@ -7,8 +7,8 @@ use crate::domain::{Person, PersonNotification, Revision};
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PersonDto {
     pub name: String,
-    pub birth_date: NaiveDate,
-    pub death_date: Option<NaiveDate>,
+    pub birth_date: Date,
+    pub death_date: Option<Date>,
     pub data: Option<String>,
 
     pub revision: Revision,
@@ -16,8 +16,8 @@ pub struct PersonDto {
 impl PersonDto {
     pub fn new(
         name: &str,
-        birth_date: NaiveDate,
-        death_date: Option<NaiveDate>,
+        birth_date: Date,
+        death_date: Option<Date>,
         data: Option<&str>,
         revision: Revision,
     ) -> Self {
@@ -36,11 +36,11 @@ impl PersonNotification for PersonDto {
         trace!("set_name: {}", name);
         self.name = name.to_string();
     }
-    fn set_birth_date(&mut self, birth_date: NaiveDate) {
+    fn set_birth_date(&mut self, birth_date: Date) {
         trace!("set_birth_date: {}", birth_date);
         self.birth_date = birth_date;
     }
-    fn set_death_date(&mut self, death_date: Option<NaiveDate>) {
+    fn set_death_date(&mut self, death_date: Option<Date>) {
         trace!("set_death_date: {:?}", death_date);
         self.death_date = death_date;
     }

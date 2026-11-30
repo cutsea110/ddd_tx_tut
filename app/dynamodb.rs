@@ -1,7 +1,7 @@
 use aws_sdk_dynamodb::types::{
     AttributeValue, AttributeValueUpdate, ExpectedAttributeValue, ReturnValue,
 };
-use chrono::NaiveDate;
+use jiff::civil::Date;
 use log::{debug, trace};
 use std::{collections::HashMap, rc::Rc};
 use uuid::Uuid;
@@ -54,15 +54,15 @@ fn convert(hm: HashMap<String, AttributeValue>) -> Result<(PersonId, PersonDto),
         .as_s()
         .map_err(|e| DaoError::SelectError(format!("invalid S value: {:?}", e)))
         .and_then(|d| {
-            d.parse::<NaiveDate>().map_err(|e| {
-                DaoError::SelectError(format!("failed to parse as NaiveDate: {:?}", e))
+            d.parse::<Date>().map_err(|e| {
+                DaoError::SelectError(format!("failed to parse as Date: {:?}", e))
             })
         })?;
     let death_date = hm.get("death_date").map(|d| {
         d.as_s()
             .expect("death_date type is S")
-            .parse::<NaiveDate>()
-            .expect("parse NaiveDate")
+            .parse::<Date>()
+            .expect("parse Date")
     });
     let data = hm.get("data").map(|d| d.as_s().unwrap().as_str());
     let revision = hm
