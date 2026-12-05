@@ -56,7 +56,7 @@ impl Observer for Client {
             })?;
             trace!("channel created");
             chan.queue_declare(
-                to,
+                to.into(),
                 lapin::options::QueueDeclareOptions {
                     durable: true,
                     ..Default::default()
@@ -76,8 +76,8 @@ impl Observer for Client {
             })
             .unwrap_or_default();
             chan.basic_publish(
-                "",
-                to,
+                "".into(),
+                to.into(),
                 lapin::options::BasicPublishOptions::default(),
                 payload.as_bytes(),
                 lapin::BasicProperties::default(),

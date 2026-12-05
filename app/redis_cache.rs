@@ -1,5 +1,5 @@
 use log::trace;
-use redis::{self, Commands, FromRedisValue, ToRedisArgs};
+use redis::{self, Commands, FromRedisValue, ToRedisArgs, ToSingleRedisArg};
 use std::time::Duration;
 
 use crate::cache::{CaoError, PersonCao};
@@ -16,9 +16,10 @@ impl ToRedisArgs for PersonDto {
         out.write_arg(s.as_bytes());
     }
 }
+impl ToSingleRedisArg for PersonDto {}
 // this suppose PersonDto is serde-ized
 impl FromRedisValue for PersonDto {
-    fn from_redis_value(v: &redis::Value) -> redis::RedisResult<Self> {
+    fn from_redis_value(v: redis::Value) -> Result<Self, redis::ParsingError> {
         let s: String = redis::from_redis_value(v)?;
         let p: PersonDto = serde_json::from_str(&s).expect("deserialize");
         Ok(p)
