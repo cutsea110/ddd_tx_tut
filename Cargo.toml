@@ -7,17 +7,17 @@ edition = "2021"
 
 [dependencies]
 async-trait = "0.1.92"
-aws-config = { version = "1.13.4", features = ["behavior-version-latest"] }
-aws-sdk-dynamodb = "1.141.0"
-env_logger = "0.11.12"
+aws-config = { version = "1.15.0", features = ["behavior-version-latest"] }
+aws-sdk-dynamodb = "1.144.0"
+env_logger = "0.11.13"
 itertools = "0.15"
-jiff = { version = "1.1.0", features = ["serde"] }
+jiff = { version = "1.1.1", features = ["serde"] }
 lapin = "4.13.0"
 log = "0.4.35"
 postgres = { version = "0.19.15", features = ["with-jiff-1", "with-uuid-1"] }
-redis = "1.8.3"
-serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0.154"
+redis = "1.8.5"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
 syslog = "7.0.0"
 thiserror = "2.0.21"
 tokio = { version = "1", features = ["full"] }
